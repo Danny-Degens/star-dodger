@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gas Fee Roulette</title>
+    <meta
+      name="description"
+      content="A degen gas board that frames live fee spikes as a game of timing, risk, and regret."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Gas Fee Roulette</p>
+        <h1>Time the spike. Save the ape. Reduce the burn.</h1>
+        <p class="lede">
+          A static degen dashboard that treats gas surges like a game board and
+          uses AI-style commentary to call out the least painful windows for
+          chasing trending onchain moves.
+        </p>
+        <div class="hero-actions">
+          <button id="spinBtn" type="button">Spin the board</button>
+          <button id="refreshBtn" type="button" class="ghost">Refresh pulse</button>
+        </div>
+      </section>
+      <section class="board" aria-label="Gas roulette board">
+        <div class="board-topline">
+          <span>Network</span>
+          <span id="networkLabel">Ethereum mainnet</span>
+        </div>
+        <div class="wheel" id="wheel">
+          <div class="wheel-core">
+            <span class="wheel-value" id="gweiValue">42</span>
+            <span class="wheel-unit">gwei</span>
+          </div>
+        </div>
+        <div class="status-grid">
+          <article>
+            <span class="label">Pressure</span>
+            <strong id="pressureLabel">Bearable</strong>
+          </article>
+          <article>
+            <span class="label">Best move</span>
+            <strong id="moveLabel">Wait for a dip</strong>
+          </article>
+          <article>
+            <span class="label">Window</span>
+            <strong id="windowLabel">Next 18 minutes</strong>
+          </article>
+        </div>
+      </section>
+      <section class="insights">
+        <article class="card">
+          <h2>AI commentary</h2>
+          <p id="commentaryText">
+            Quiet enough to think, loud enough to sweat. The board says the next
+            clean entry is probably after the current meme stampede cools.
+          </p>
+        </article>
+        <article class="card">
+          <h2>Trend heat</h2>
+          <ul id="trendList" class="trend-list"></ul>
+        </article>
+      </section>
+      <section class="footer-card">
+        <p>Static build. No wallet connection, no backend, no promises.</p>
+        <p id="timestampLabel" class="timestamp"></p>
+      </section>
+    </main>
+  </body>
+</html>
