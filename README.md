@@ -1,24 +1,18 @@
-# Gas Fee Roulette
+# Gravity Jump! - A physics-based jumping platformer.
 
-Static one-page site that turns gas spikes into a degen roulette board.
+This game, "Gravity Jump!", is a reaction-based puzzle that requires timing and physics intuition. The player controls a character that must jump across a sequence of floating platforms, avoiding gaps and falling into the abyss.
 
-## What it does
+## Features
+- **Canvas-Based Gameplay:** Utilizes HTML Canvas for smooth, performance-heavy drawing.
+- **Basic Physics Simulation:** Includes gravity and jump velocity modeling.
+- **Procedural Level Generation:** Platforms are spawned randomly, creating varying challenges.
+- **Interactive Controls:** Supports both button click and keyboard spacebar input.
 
-- Shows a live-feeling gas readout.
-- Rotates AI-style commentary about when to ape and when to wait.
-- Surfaces trend heat labels for the current market mood.
+## How to Play
+1. Click "Jump" or press the SPACEBAR.
+2. The goal is to jump from one platform to the next, maximizing your survival distance.
+3. The game ends when you fall too far below the main ground level.
+4. Score increases for successful jumps/landings on platforms.
 
-## Files
-
-- `index.html` - page structure
-- `style.css` - visual system and responsive layout
-- `app.js` - randomized gas commentary and board updates
-- `vercel.json` - static hosting config
-
-## Run
-
-Open `index.html` directly or serve the folder with any static web server.
-
-## Deploy
-
-Designed for Vercel as a no-build static site.
+## Technical Notes
+This project uses vanilla JavaScript and the Canvas API for its core game loop (`setInterval` function). This architecture provides excellent performance for real-time simulations and is highly contained within a single `index.html` file for maximum simplicity in deployment. The platform generation logic ensures an escalating difficulty curve.

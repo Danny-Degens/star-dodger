@@ -1,74 +1,245 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gas Fee Roulette</title>
-    <meta
-      name="description"
-      content="A degen gas board that frames live fee spikes as a game of timing, risk, and regret."
-    />
-    <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
-  </head>
-  <body>
-    <main class="shell">
-      <section class="hero">
-        <p class="eyebrow">Gas Fee Roulette</p>
-        <h1>Time the spike. Save the ape. Reduce the burn.</h1>
-        <p class="lede">
-          A static degen dashboard that treats gas surges like a game board and
-          uses AI-style commentary to call out the least painful windows for
-          chasing trending onchain moves.
-        </p>
-        <div class="hero-actions">
-          <button id="spinBtn" type="button">Spin the board</button>
-          <button id="refreshBtn" type="button" class="ghost">Refresh pulse</button>
-        </div>
-      </section>
-      <section class="board" aria-label="Gas roulette board">
-        <div class="board-topline">
-          <span>Network</span>
-          <span id="networkLabel">Ethereum mainnet</span>
-        </div>
-        <div class="wheel" id="wheel">
-          <div class="wheel-core">
-            <span class="wheel-value" id="gweiValue">42</span>
-            <span class="wheel-unit">gwei</span>
-          </div>
-        </div>
-        <div class="status-grid">
-          <article>
-            <span class="label">Pressure</span>
-            <strong id="pressureLabel">Bearable</strong>
-          </article>
-          <article>
-            <span class="label">Best move</span>
-            <strong id="moveLabel">Wait for a dip</strong>
-          </article>
-          <article>
-            <span class="label">Window</span>
-            <strong id="windowLabel">Next 18 minutes</strong>
-          </article>
-        </div>
-      </section>
-      <section class="insights">
-        <article class="card">
-          <h2>AI commentary</h2>
-          <p id="commentaryText">
-            Quiet enough to think, loud enough to sweat. The board says the next
-            clean entry is probably after the current meme stampede cools.
-          </p>
-        </article>
-        <article class="card">
-          <h2>Trend heat</h2>
-          <ul id="trendList" class="trend-list"></ul>
-        </article>
-      </section>
-      <section class="footer-card">
-        <p>Static build. No wallet connection, no backend, no promises.</p>
-        <p id="timestampLabel" class="timestamp"></p>
-      </section>
-    </main>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodgem: Dodge the Fallen</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #1e1e2f;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background-color: #2c2c4e;
+            border: 5px solid #6a5acd;
+            box-shadow: 0 0 20px rgba(106, 90, 205, 0.5);
+            overflow: hidden;
+            cursor: none; /* Hide default cursor for better game feel */
+        }
+        #player {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: #ff6347; /* Tomato red player */
+            border-radius: 10px;
+            transition: transform 0.1s linear;
+            z-index: 10;
+            box-shadow: 0 0 10px #ff6347;
+        }
+        .obstacle {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #4682b4; /* Steel blue obstacle */
+            border-radius: 5px;
+            opacity: 0.8;
+            z-index: 5;
+            animation: fall linear infinite;
+        }
+        #score-board {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #add8e6; /* Light blue score */
+            z-index: 20;
+        }
+        #game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 30;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        #game-over button {
+            padding: 10px 20px;
+            margin-top: 15px;
+            background-color: #6a5acd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.2s;
+        }
+        #game-over button:hover {
+            background-color: #483d8b;
+        }
+    </style>
+</head>
+<body>
+
+<div id="score-board">Score: 0</div>
+<div id="game-container">
+    <div id="player"></div>
+    <div id="game-over" style="display: none;">
+        <h1>GAME OVER!</h1>
+        <p>You survived for <span id="final-score">0</span> points.</p>
+        <button onclick="restartGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const gameContainer = document.getElementById('game-container');
+    const player = document.getElementById('player');
+    const scoreBoard = document.getElementById('score-board');
+    const gameOverScreen = document.getElementById('game-over');
+    const finalScoreDisplay = document.getElementById('final-score');
+
+    const GAME_WIDTH = 400;
+    const GAME_HEIGHT = 600;
+    const PLAYER_SIZE = 40;
+    const PLAYER_SPEED = 15;
+
+    let score = 0;
+    let isGameOver = false;
+    let playerX = GAME_WIDTH / 2 - PLAYER_SIZE / 2;
+    let obstacles = [];
+    let gameLoopInterval;
+    let obstacleSpawnInterval;
+
+    // --- Input Handling ---
+    document.addEventListener('mousemove', (e) => {
+        if (isGameOver) return;
+        const containerRect = gameContainer.getBoundingClientRect();
+        let newX = e.clientX - containerRect.left - PLAYER_SIZE / 2;
+
+        // Clamp position within game boundaries
+        if (newX < 0) newX = 0;
+        if (newX > GAME_WIDTH - PLAYER_SIZE) newX = GAME_WIDTH - PLAYER_SIZE;
+
+        playerX = newX;
+        player.style.left = `${playerX}px`;
+    });
+
+    // --- Game Logic ---
+
+    function createObstacle() {
+        if (isGameOver) return;
+
+        const obstacle = document.createElement('div');
+        obstacle.className = 'obstacle';
+        
+        // Random starting X position
+        const startX = Math.random() * (GAME_WIDTH - 30);
+        
+        obstacle.style.left = `${startX}px`;
+        obstacle.style.top = '-30px'; // Start above the view
+        obstacle.dataset.x = startX;
+        obstacle.dataset.y = -30;
+        
+        gameContainer.appendChild(obstacle);
+        obstacles.push(obstacle);
+    }
+
+    function updateObstacles() {
+        const fallingSpeed = 5;
+        
+        for (let i = 0; i < obstacles.length; i++) {
+            const obs = obstacles[i];
+            let currentY = parseFloat(obs.dataset.y);
+            let currentX = parseFloat(obs.dataset.x);
+            
+            // Move obstacle down
+            currentY += fallingSpeed;
+            obs.dataset.y = currentY;
+            obs.style.top = `${currentY}px`;
+            
+            // Check for collision
+            const playerTop = GAME_HEIGHT - 10 - PLAYER_SIZE; // Player bottom position adjusted for container
+            const playerBottom = GAME_HEIGHT - 10;
+            const playerLeft = playerX;
+            const playerRight = playerX + PLAYER_SIZE;
+
+            const obsTop = currentY;
+            const obsBottom = currentY + 30;
+            const obsLeft = currentX;
+            const obsRight = currentX + 30;
+
+            // Simple AABB Collision Detection
+            if (playerRight > obsLeft && 
+                playerLeft < obsRight && 
+                playerBottom > obsTop && 
+                playerTop < obsBottom) {
+                
+                gameOver();
+                return;
+            }
+
+            // Check if obstacle passed the bottom (Scoring/Cleanup)
+            if (currentY > GAME_HEIGHT) {
+                score++;
+                scoreBoard.textContent = `Score: ${score}`;
+                obs.remove();
+                obstacles.splice(i, 1);
+                i--; // Adjust index after removal
+            }
+        }
+    }
+    
+    function gameLoop() {
+        if (isGameOver) return;
+        updateObstacles();
+    }
+
+    function startGame() {
+        // Reset state
+        score = 0;
+        scoreBoard.textContent = `Score: 0`;
+        isGameOver = false;
+        gameOverScreen.style.display = 'none';
+        player.style.backgroundColor = '#ff6347';
+        
+        // Clear existing obstacles
+        obstacles.forEach(obs => obs.remove());
+        obstacles = [];
+
+        // Initial player position
+        playerX = GAME_WIDTH / 2 - PLAYER_SIZE / 2;
+        player.style.left = `${playerX}px`;
+
+        // Set up intervals
+        gameLoopInterval = setInterval(gameLoop, 1000 / 60); // 60 FPS
+        obstacleSpawnInterval = setInterval(createObstacle, 1000 + Math.random() * 1500); // Spawn every 1-2.5 seconds
+    }
+
+    function gameOver() {
+        isGameOver = true;
+        clearInterval(gameLoopInterval);
+        clearInterval(obstacleSpawnInterval);
+
+        finalScoreDisplay.textContent = score;
+        gameOverScreen.style.display = 'block';
+    }
+
+    // Expose function globally for the button click
+    window.restartGame = startGame;
+
+    // Start the game automatically when the script loads (or wait for user interaction)
+    // For this autonomous agent simulation, we will start it immediately.
+    startGame();
+
+</script>
+
+</body>
 </html>
